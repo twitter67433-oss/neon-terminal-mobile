@@ -1,5 +1,9 @@
 # CHANGELOG — MERMER TERMİNAL
 
+## 8.3.1 — 2026-12-01 · HABER: başlıklar Türkçe
+- Haber başlıkları tarayıcıda otomatik Türkçeye çevrilir (translate.googleapis.com gtx; yedek api.mymemory.translated.net — anahtarsız GET, depoda anahtar yok). Çeviri öğe başına `<önek>haber.tr` altında önbelleğe alınır (bir başlık bir kez çevrilir), gruplanır (≤8 başlık) ve hız sınırlıdır (grup arası 900 ms, MyMemory 450 ms); hata sonrası 10 dk dinlenir.
+- Varsayılan Türkçe; küçük **EN** düğmesi orijinali gösterir; çeviri başarısızsa orijinal + küçük "çeviri yok" işareti. Etiketler ve etki ORİJİNAL İngilizce metinden çıkar (çeviri etiketi değiştirmez). Takvim/arayüz Türkçe: Fed faiz kararı (FOMC), Enflasyon (CPI), İstihdam (NFP).
+
 ## 8.3.0 — 2026-12-01 · HABER sekmesi (haber + makro takvim + fiyat tepkisi)
 - **HABER sekmesi (yeni, yalnız okuma · sinyal · emir yok):** kripto + makro haber akışı (CoinDesk, Cointelegraph, Decrypt, The Block, Fed basın bildirileri, Binance duyuruları, Trump/Elon gönderileri, GDELT) — hepsi anahtarsız GET; Trump/Elon/Fed/Makro/Düzenleme/ETF/Borsa/Hack etiketleri; her haberden sonra BTC (ve uygulamanın coinleri) 15dk/1sa/4sa fiyat tepkisi; yaklaşan FOMC/CPI/NFP takvimi (resmî Fed/BLS, Berlin saati); cihazda ileri kayıt.
 - **Etki etiketi dürüst:** varsayılan "etki: kanıtlanmadı". Olay çalışması (2021→bugün, BTC 5dk): FOMC ×2,89 · CPI ×2,97 · NFP ×1,67 oynaklık artışı KANITLANDI (yön kanıtlanmadı); Trump gönderileri (kripto/tarife/Fed) BTC'de ölçülebilir etki göstermedi; Elon, haber başlığı türleri, Binance duyuruları için geçmiş veri yok → kanıtlanmadı. Ayrıntı: `docs/HABER_EVENT_STUDY.md`.
