@@ -1,7 +1,7 @@
 /* MERMER TERMİNAL v7.32 — page tabs: SHORT (default) · LONG · VADELİ (v7.21: ANALİZ · SİNYAL) · MEME · AI · CÜZDAN. Earlier: ⚡ MEME (home) · 🤖 GROK · 📈 VADELİ (Binance futures analysis + İŞLEM) · ⏱ SCALP (v7.11 per-candle 2–5 min signal, no orders) · ◈ CÜZDAN (bot wallet, Binance OTO, journal). */
 "use strict";
 const NAV = (() => {
-const PG = { short: "short", long: "long", meme: "meme", grok: "grok", fut: "vadeli", wal: "cuzdan" }, BY = Object.fromEntries(Object.entries(PG).map(([k, v]) => [v, k]));
+const PG = { short: "short", long: "long", meme: "meme", haber: "haber", grok: "grok", fut: "vadeli", wal: "cuzdan" }, BY = Object.fromEntries(Object.entries(PG).map(([k, v]) => [v, k]));
 function go(p, push = true){ if (p === "analiz") p = "short"; if (p === "scalp") p = "long"; if (!PG[p]) p = "short"; /* v7.32: ANALİZ/SİNYAL/SHORT → SHORT + LONG */ document.body.dataset.pg = p; document.querySelectorAll("#nav button").forEach(b => { b.classList.toggle("on", b.dataset.go === p); b.setAttribute("aria-selected", b.dataset.go === p); });
   document.querySelectorAll(".mm-adv-ext").forEach(d => { if (d.id === "adv-bus") d.open = p === "fut"; });
   if (push) history.replaceState(null, "", location.pathname + location.search + "#" + PG[p]);

@@ -1,5 +1,11 @@
 # CHANGELOG — MERMER TERMİNAL
 
+## 8.3.0 — 2026-12-01 · HABER sekmesi (haber + makro takvim + fiyat tepkisi)
+- **HABER sekmesi (yeni, yalnız okuma · sinyal · emir yok):** kripto + makro haber akışı (CoinDesk, Cointelegraph, Decrypt, The Block, Fed basın bildirileri, Binance duyuruları, Trump/Elon gönderileri, GDELT) — hepsi anahtarsız GET; Trump/Elon/Fed/Makro/Düzenleme/ETF/Borsa/Hack etiketleri; her haberden sonra BTC (ve uygulamanın coinleri) 15dk/1sa/4sa fiyat tepkisi; yaklaşan FOMC/CPI/NFP takvimi (resmî Fed/BLS, Berlin saati); cihazda ileri kayıt.
+- **Etki etiketi dürüst:** varsayılan "etki: kanıtlanmadı". Olay çalışması (2021→bugün, BTC 5dk): FOMC ×2,89 · CPI ×2,97 · NFP ×1,67 oynaklık artışı KANITLANDI (yön kanıtlanmadı); Trump gönderileri (kripto/tarife/Fed) BTC'de ölçülebilir etki göstermedi; Elon, haber başlığı türleri, Binance duyuruları için geçmiş veri yok → kanıtlanmadı. Ayrıntı: `docs/HABER_EVENT_STUDY.md`.
+- Haber hiçbir emri/MEME otomatik alımını tetiklemez (modülde emir/anahtar/cüzdan kodu yok; testle doğrulanır). Mevcut motorlar, GERÇEK ve MEME davranışı değişmedi.
+- Depolama: `neon.haber.*`. Yeni: `haber.js`, `haber-data.js`, `haber-boot.js`, `haber.css`; testler: `tests/haber.test.js`, `tests/haber-app.test.js`.
+
 ## 8.2.5 — 2026-11-21 · formda satır içi onsubmit yok (CSP)
 - 8.2.4'teki `onsubmit="return false"` CSP'yi ihlal ediyordu; kaldırıldı, gönderim JS ile `preventDefault` ile durdurulur. Ayarlar aynı.
 
