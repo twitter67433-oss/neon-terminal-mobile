@@ -28,13 +28,13 @@ function view(b, o = {}){ if (!b || b.length < 60) return null; const P = o.P ||
   let bt = null; if (o.btc && o.btc.length > 30){ const BP = prep(o.btc); let j = BP.n - 1; while (j > 0 && BP.b[j].t > x.t) j--; bt = { P: BP, j }; }
   const F = feats(P, i, bt), M = {}; if (o.micro){ if (fin(o.micro.imb)) M.imb = clip(o.micro.imb*2); if (fin(o.micro.dlt)) M.dlt = clip(o.micro.dlt*2); }
   const s = score(F), d = sgn(s, CFG.lean), flow = score(F, CFG.W, true), fee = o.fee ?? CFG.fee, spread = o.spread ?? CFG.spread, expP = CFG.tpK*A/x.c*100, feeOk = expP >= CFG.feeX*(fee + spread);
-  const strong = Math.abs(s) >= (o.th ?? CFG.th), gateOk = sGate(o.gate), bookVeto = d && fin(M.imb) && M.imb*d <= -0.6;
+  const strong = Math.abs(s) >= (o.th ?? CFG.th), proven = sGate(o.gate), gateOk = !!(o.raw || proven), bookVeto = d && fin(M.imb) && M.imb*d <= -0.6;
   const parts = Object.keys(F).concat(Object.keys(M)).map(k => ({ k, n: NAMES[k], v: fin(F[k]) ? F[k] : M[k] })).filter(p => fin(p.v) && Math.abs(p.v) >= 0.3).sort((a, z) => Math.abs(z.v)*CFG.W[z.k] - Math.abs(a.v)*CFG.W[a.k]);
   const plan = d ? { entry: x.c, stop: x.c - d*CFG.stopK*A, tp: x.c + d*CFG.tpK*A } : null, go = !!(d && strong && feeOk && gateOk && !bookVeto);
   const acc = o.gate && fin(o.gate.acc) ? ` (bu coin + aralıkta yön isabeti %${Math.round(o.gate.acc*100)})` : "", fw = flow > 0.15 ? "alış" : flow < -0.15 ? "satış" : null;
   const why = !d ? "anlık yön yok (akış dengeli)" : (fw ? `son mumlarda ${fw} itişi aşırı → kısa tepki ${d > 0 ? "yukarı" : "aşağı"} beklentisi${acc}` : `kısa tepki ${d > 0 ? "yukarı" : "aşağı"} beklentisi${acc}`) +
-    (go ? "" : !strong ? " — güçlü değil" : !feeOk ? ` — beklenen hareket %${expP.toFixed(2)}, ücret+spread (%${(fee + spread).toFixed(2)}) için yetersiz` : bookVeto ? " — emir defteri ters yönde" : !gateOk ? " — bu kural bu coin + aralıkta geçmişte ücret sonrası kazandırmadı" : "");
-  return { s, d, flow, strength: Math.round(Math.abs(s)*100), F, M, parts, go, strong, feeOk, gateOk, bookVeto, expP, atr: A, plan, why, px: x.c, ema21: P.e21[i], holdB: o.gate && o.gate.hold ? o.gate.hold : [2, CFG.maxB] }; }
+    (go && o.raw && !proven ? " · kanıtlanmadı" : go ? "" : !strong ? " — güçlü değil" : !feeOk ? ` — beklenen hareket %${expP.toFixed(2)}, ücret+spread (%${(fee + spread).toFixed(2)}) için yetersiz` : bookVeto ? " — emir defteri ters yönde" : !gateOk ? " — bu kural bu coin + aralıkta geçmişte ücret sonrası kazandırmadı" : "");
+  return { s, d, flow, strength: Math.round(Math.abs(s)*100), F, M, parts, go, strong, feeOk, gateOk, proven, bookVeto, expP, atr: A, plan, why, px: x.c, ema21: P.e21[i], holdB: o.gate && o.gate.hold ? o.gate.hold : [2, CFG.maxB], unproven: !!(go && o.raw && !proven) }; }
 /* walk-forward replay on closed candles (no lookahead): entries when the rule fires (one position at a time), exit at stop / target / after maxB candles, fee round trip */
 function sReplay(b, o = {}){ b = (b || []).filter(x => x.x !== false); const fee = o.fee ?? CFG.fee, th = o.th ?? CFG.th, out = { tr: [], dir: { n: 0, ok: 0 }, holds: [] }; if (b.length < 80) return null;
   const P = prep(b), BP = o.btc && o.btc.length > 30 ? prep(o.btc.filter(x => x.x !== false)) : null; let j = 0, busyTo = -1;
@@ -52,7 +52,7 @@ const sGate = g => !!(g && g.T && g.T.n >= 20 && g.T.win >= 0.45 && g.T.avg > 0)
 function toDecision(SMT, V, o = {}){ const f = o.f || (v => (+v).toFixed(4)), lab = V.d > 0 ? "LONG" : V.d < 0 ? "SHORT" : "NÖTR";
   const C = { G: V.s, dir: V.d, strong: false, label: lab, strength: V.strength, big: 0, mid: 0, short: V.s, rev: null, scalp: true };
   const tf = o.tfMs || 6e4, hd = V.holdB ? `~${Math.max(1, Math.round(V.holdB[0]*tf/6e4))}–${Math.max(1, Math.round(V.holdB[1]*tf/6e4))} dk` : "";
-  const A = V.go ? { act: V.d > 0 ? "GİR LONG" : "GİR SHORT", d: V.d, kind: "scalp", entry: V.plan.entry, stop: V.plan.stop, tp: V.plan.tp, hold: hd }
+  const A = V.go ? { act: V.d > 0 ? "GİR LONG" : "GİR SHORT", d: V.d, kind: "scalp", entry: V.plan.entry, stop: V.plan.stop, tp: V.plan.tp, hold: hd, unproven: !!V.unproven }
     : { act: "BEKLE", d: 0, prefer: V.d, kind: "scalp", wait: V.d ? `anlık eğilim ${V.d > 0 ? "LONG" : "SHORT"}` : "net yön yok", note: V.why };
   const dec = SMT.decision(C, A, { px: V.px, atr: V.atr, ema21: V.ema21, hi: o.hi, lo: o.lo, f });
   dec.dirW = V.d > 0 ? "ANLIK YUKARI" : V.d < 0 ? "ANLIK AŞAĞI" : "ANLIK YATAY"; dec.yon = `${dec.arrow} YÖN: ${dec.dirW}`; dec.hold = hd; dec.scalp = { why: V.why, parts: V.parts.slice(0, 3), expP: V.expP, ctx: o.ctx || null, flowW: V.flow > 0.15 ? "alış" : V.flow < -0.15 ? "satış" : "" };

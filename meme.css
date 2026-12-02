@@ -605,3 +605,11 @@ form.cp-wrap{margin:0;padding:0;display:block;min-width:0}
 .cp-err{margin:8px 0;padding:8px 10px;border-radius:8px;border:1px solid #9b1c31;background:rgba(155,28,49,.08);color:#9b1c31;font-size:12px;line-height:1.4}
 .cp-set .mini.on{font-weight:700;padding:8px 16px}
 /* v8.2.3: 🖥 SUNUCU stays in the page but collapsed at the bottom, not taking the top of SHORT */
+
+.sg-raw{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:11px;color:var(--mu,#8a8a9a);white-space:nowrap;cursor:pointer}
+.sg-raw input{margin:0}
+.sg-raw small{opacity:.8;font-size:10px}
+.sg-tag{display:inline-block;margin:2px 0 4px;padding:1px 6px;border-radius:8px;font-size:10px;letter-spacing:.02em;color:#8a6a20;background:#f3e4b8;border:1px solid #e0c56a}
+.sg-tag.g{color:#1a6b3a;background:#d8f0e0;border-color:#8bc9a4}
+html.night .sg-tag{color:#f0d48a;background:#3a3018;border-color:#6a5820}
+html.night .sg-tag.g{color:#9ee0b8;background:#163222;border-color:#2a6a44}

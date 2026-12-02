@@ -277,6 +277,16 @@ function gReplay(K, main, o = {}){ const maxB = o.maxB || 10, fee = o.fee ?? FEE
   out.T = st(out.tr); out.PB = st(out.pb); out.days = b.length ? (b[b.length - 1].T - Math.max(from, b[Math.min(30, b.length - 1)].T))/864e5 : 0; return out; }
 /* gate: the consensus GİR rule is shown as GİR only when it held on this coin + interval: ≥20 entries, ≥55 % winners, positive average after fees */
 const gGate = g => !!(g && g.T && g.T.n >= 20 && g.T.win >= 0.55 && g.T.avg > 0);
+/* raw=true: keep the GİR and tag it unproven when the walk-forward gate fails. raw=false: the old behaviour (GİR → BEKLE). */
+function applyTrendGate(A, gR, raw, ctx){ ctx = ctx || {}; if (!A || A.kind !== "trend") return A;
+  if (gGate(gR)) return Object.assign({}, A, { unproven: false });
+  const T = gR && gR.T, label = ctx.label || "", coin = ctx.coin || "", tf = ctx.tf || "";
+  if (raw && A.act && A.act !== "BEKLE"){
+    const note = T && T.n ? ("kanıtlanmadı · geçmiş %" + Math.round(T.win*100) + " isabet, " + T.n + " giriş, ücret sonrası " + (T.net >= 0 ? "+" : "") + T.net.toFixed(1) + "%") : "kanıtlanmadı";
+    return Object.assign({}, A, { unproven: true, note }); }
+  return { act: "BEKLE", d: 0, prefer: A.prefer || A.d || ctx.dir || 0, kind: "kapı", wait: "A+ onayını bekle",
+    note: T && T.n ? (label + " ama bu kural " + coin + " " + tf + "'da geçmişte %" + Math.round(T.win*100) + " kazandırdı (" + T.n + " giriş, ücret sonrası " + (T.net >= 0 ? "+" : "") + T.net.toFixed(1) + "%)") : (label + " ama bu kural bu coin + aralıkta henüz ölçülmedi") }; }
+
 /* v7.15 ONE decision: the only big action word is GİR LONG / GİR SHORT / BEKLE; direction is shown separately as YÖN.
    BEKLE always carries direction + concrete trigger(s) and only in the direction's side (both sides only when YÖN is YATAY).
    x: { px, atr, ema21, hi, lo (recent high/low of the selected interval incl. the live candle), f: price formatter } */
@@ -303,5 +313,5 @@ function mainView(dec, D, mi, tfL){ D = D || {}; const stD = D.state === "LONG" 
   const conflict = !!(dec.dir && own && own === -dec.dir) || !!(dec.d && stD && stD === -dec.d);
   const sub = dec.word === "BEKLE" ? `BEKLE · yön ${dec.dirW.toLocaleLowerCase("tr")}${dec.trig.length ? ", tetik: " + dec.trig[0].t : ""}` : dec.line;
   return { word: dec.word, sub, tag, conflict, note: conflict ? `bu aralık ters (${tfL || ""} ${own > 0 ? "yukarı" : "aşağı"}, genel yön ${dec.dirW.toLocaleLowerCase("tr")}): dikkat` : null }; }
-return { decision, mainView, DIRW, REV, revOf, revWhy, bosOf, gReplay, gGate, tfRel, relAcc, relMul, consensus, action, summary, prepHigher, GW, G_BIG, G_MID, G_SHORT, G_ALL, patternsAt, prep, votesAt, walk, wOf, scoreOf, squeezeDir, liqMagnets, walls, replay, resolveTrade, hitB, winB, tpRateB, bucket, addB, NAMES, FT, FR, SESS, get FEE(){ return FEE; }, setFee, H_OUT, H_LAB };
+return { decision, mainView, DIRW, REV, revOf, revWhy, bosOf, gReplay, gGate, applyTrendGate, tfRel, relAcc, relMul, consensus, action, summary, prepHigher, GW, G_BIG, G_MID, G_SHORT, G_ALL, patternsAt, prep, votesAt, walk, wOf, scoreOf, squeezeDir, liqMagnets, walls, replay, resolveTrade, hitB, winB, tpRateB, bucket, addB, NAMES, FT, FR, SESS, get FEE(){ return FEE; }, setFee, H_OUT, H_LAB };
 });

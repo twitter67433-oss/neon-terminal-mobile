@@ -62,4 +62,15 @@ let m = SMT.walls(mk(true), null, 0).mem; m = SMT.walls(mk(true), m, 5000).mem; 
   const C = SMT.consensus(Object.fromEntries(SMT.G_ALL.map(t => [t, { d: 1 }]))), dec = SMT.decision(C, { act: "BEKLE", d: 0, wait: "A+ onayını bekle", prefer: 1 }, { px: 3.72, atr: 0.02, ema21: 3.70, hi: 3.7516, lo: 3.66, f: v => v.toFixed(4) });
   ok("decision: strong up + BEKLE → 'BEKLE → 3.7516 üstü kapanışta LONG · geri çekilmede … LONG bölgesi'", /^BEKLE → 3\.7516 üstü kapanışta LONG · geri çekilmede 3\.\d{4}–3\.\d{4} LONG bölgesi$/.test(dec.line) && dec.yon === "⇈ YÖN: GÜÇLÜ YUKARI", dec.line);
   const flat = SMT.decision(SMT.consensus({}), { act: "BEKLE", d: 0, wait: "net yön yok" }, { px: 100, atr: 1, hi: 101, lo: 99 }); ok("decision: flat → both LONG and SHORT triggers", flat.trig.length === 2 && flat.trig[0].d === 1 && flat.trig[1].d === -1, flat.line); }
+
+{ const bad = { T: { n: 30, win: 0.4, avg: -0.2, net: -3.2 } }, good = { T: { n: 25, win: 0.56, avg: 0.05, net: 1.2 } };
+  const gir = { act: "GİR LONG", d: 1, kind: "trend", entry: 100, stop: 98, tp: 104 };
+  const raw = SMT.applyTrendGate(gir, bad, true, { label: "GÜÇLÜ YUKARI", coin: "BTC", tf: "15dk" });
+  ok("applyTrendGate raw ON + failed gate → keep GİR, tag unproven", raw.act === "GİR LONG" && raw.unproven === true && /kanıtlanmadı/.test(raw.note));
+  const off = SMT.applyTrendGate(gir, bad, false, { label: "GÜÇLÜ YUKARI", coin: "BTC", tf: "15dk" });
+  ok("applyTrendGate raw OFF + failed gate → BEKLE A+ onayını bekle", off.act === "BEKLE" && off.wait === "A+ onayını bekle" && !off.unproven);
+  const okG = SMT.applyTrendGate(gir, good, true, { label: "GÜÇLÜ YUKARI", coin: "BTC", tf: "15dk" });
+  ok("applyTrendGate passing gate stays proven (even if raw ON)", okG.act === "GİR LONG" && okG.unproven === false);
+  const wait = SMT.applyTrendGate({ act: "BEKLE", d: 0, kind: "pull", wait: "geri çekilmeyi bekle" }, bad, true, {});
+  ok("applyTrendGate ignores non-trend actions", wait.act === "BEKLE" && wait.wait === "geri çekilmeyi bekle"); }
 console.log(f ? f + " FAIL" : "ALL PASS"); process.exit(f ? 1 : 0);

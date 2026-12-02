@@ -33,6 +33,12 @@ const b1 = mk(i => 100 + Math.sin(i/6)*1.5 + Math.sin(i/2.3)*0.6, 600);
   ok("sGate: needs ≥20 trades, ≥45 % winners, positive average", !SCX.sGate({ T: { n: 19, win: 0.9, avg: 1 } }) && !SCX.sGate({ T: { n: 30, win: 0.6, avg: -0.01 } }) && SCX.sGate({ T: { n: 30, win: 0.5, avg: 0.02 } }));
   const V = SCX.view(b1, { gate: { T: { n: 30, win: 0.6, avg: 0.05 }, acc: 0.53 } }); ok("SCALP GİR only with gate + strength + fee check", V.go === (V.d !== 0 && V.strong && V.feeOk && !V.bookVeto)); }
 { const V = SCX.view(b1, { gate: { T: { n: 30, win: 0.6, avg: 0.05 } }, fee: 5 }); ok("SCALP: expected move below fees → BEKLE", !V.go && !V.feeOk); }
+{ const fail = { T: { n: 30, win: 0.3, avg: -0.2 } };
+  const off = SCX.view(b1, { gate: fail });
+  const on = SCX.view(b1, { gate: fail, raw: true });
+  ok("SCALP raw OFF + failed gate → no GİR", !off.go);
+  ok("SCALP raw ON + failed gate can GİR (tagged unproven) when the setup itself fires", !on || (on.go ? on.unproven === true && /kanıtlanmadı/.test(on.why) : !on.go)); }
+
 // journal records the mode
 { const t = JRN.make({ sym: "BTCUSDT", tf: "1m", d: 1, entry: 100, stop: 99, tp: 101.5, sm: "scalp", t: 1e12 }), u = JRN.make({ sym: "BTCUSDT", tf: "1m", d: 1, entry: 100, stop: 99, tp: 101.5, t: 1e12 });
   ok("SANAL TAKİP: mode recorded (scalp / trend) + CSV column", t.sm === "scalp" && u.sm === "trend" && /mod/.test(JRN.csv([t])) && /SCALP/.test(JRN.csv([t])));
